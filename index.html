@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leora Finance - Premium Module</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            /* Dark Theme Colors */
+            --black-pure: #000000;
+            --black-elevated: #0A0A0A;
+            --black-card: #1C1C1E;
+            --gray-primary: #8E8E93;
+            --gray-secondary: #48484A;
+            --gray-tertiary: #3C3C3E;
+            --gray-quaternary: #2C2C2E;
+            --white-5: rgba(255,255,255,0.05);
+            --white-10: rgba(255,255,255,0.10);
+            --white-15: rgba(255,255,255,0.15);
+            --white-20: rgba(255,255,255,0.20);
+            --white-30: rgba(255,255,255,0.30);
+            --accent-green: #32D74B;
+            --accent-red: #FF453A;
+            --accent-orange: #FF9F0A;
+            --accent-blue: #007AFF;
+            --accent-purple: #AF52DE;
+            --accent-cyan: #64D2FF;
+            --gradient-main: linear-gradient(180deg, #000 0%, #0A0A0A 100%);
+            --gradient-card: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+            --gradient-elevated: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
+            --gradient-button: linear-gradient(135deg, #48484A 0%, #38383A 100%);
+            --gradient-success: linear-gradient(135deg, #32D74B 0%, #28A745 100%);
+            --gradient-danger: linear-gradient(135deg, #FF453A 0%, #DC3545 100%);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            background: var(--gradient-main);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .app-container {
+            max-width: 430px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: var(--black-pure);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            padding: 20px;
+            padding-top: 50px;
+            background: var(--black-elevated);
+            border-bottom: 1px solid var(--white-5);
+            position: relative;
+            z-index: 10;
+        }
+
+        .header-title {
+            font-size: 32px;
+            font-weight: 600;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+        }
+
+        .header-subtitle {
+            color: var(--gray-primary);
+            font-size: 14px;
+        }
+
+        /* Balance Card */
+        .balance-card {
+            margin: 20px;
+            padding: 20px;
+            background: var(--gradient-card);
+            border: 1px solid var(--white-10);
+            border-radius: 20px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .balance-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, var(--accent-purple) 0%, transparent 70%);
+            opacity: 0.1;
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.1; }
+            50% { transform: scale(1.1); opacity: 0.15; }
+        }
+
+        .balance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .balance-label {
+            font-size: 13px;
+            color: var(--gray-primary);
+            letter-spacing: 0.3px;
+        }
+
+        .balance-amount {
+            font-size: 36px;
+            font-weight: 600;
+            letter-spacing: -1.5px;
+            margin: 8px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .balance-change {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            background: var(--white-10);
+            border-radius: 12px;
+            font-size: 13px;
+            gap: 4px;
+        }
+
+        .balance-change.positive {
+            color: var(--accent-green);
+        }
+
+        .balance-change.negative {
+            color: var(--accent-red);
+        }
+
+        /* Sparkline Chart */
+        .sparkline-container {
+            height: 60px;
+            margin-top: 16px;
+            position: relative;
+        }
+
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex;
+            padding: 0 20px;
+            gap: 8px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .tab-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-button {
+            padding: 8px 16px;
+            background: var(--white-5);
+            border: 1px solid var(--white-10);
+            border-radius: 12px;
+            color: var(--gray-primary);
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            flex-shrink: 0;
+        }
+
+        .tab-button.active {
+            background: var(--gradient-button);
+            color: white;
+            border-color: var(--white-20);
+            transform: scale(1.05);
+        }
+
+        .tab-button:hover:not(.active) {
+            background: var(--white-10);
+            transform: translateY(-2px);
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding-bottom: 80px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--gray-tertiary) transparent;
+        }
+
+        /* Monthly Chart */
+        .monthly-chart {
+            margin: 0 20px 20px;
+            padding: 20px;
+            background: var(--gradient-card);
+            border: 1px solid var(--white-10);
+            border-radius: 20px;
+            backdrop-filter: blur(20px);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .chart-period {
+            font-size: 13px;
+            color: var(--gray-primary);
+        }
+
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 120px;
+            gap: 2px;
+            position: relative;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: var(--gradient-elevated);
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 4px;
+        }
+
+        .chart-bar.today {
+            border: 2px solid var(--accent-blue);
+            box-shadow: 0 0 20px rgba(0, 122, 255, 0.3);
+        }
+
+        .chart-bar.future {
+            opacity: 0.3;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 2px,
+                var(--white-5) 2px,
+                var(--white-5) 4px
+            );
+        }
+
+        .chart-bar.high {
+            background: linear-gradient(180deg, var(--accent-red), var(--accent-orange));
+        }
+
+        .chart-bar.medium {
+            background: linear-gradient(180deg, var(--accent-orange), var(--accent-orange));
+        }
+
+        .chart-bar.low {
+            background: linear-gradient(180deg, var(--accent-green), var(--accent-green));
+        }
+
+        .chart-bar:hover {
+            transform: scaleY(1.1);
+            filter: brightness(1.2);
+        }
+
+        /* Transactions Section */
+        .transactions-section {
+            padding: 0 20px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .section-action {
+            color: var(--accent-blue);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* Transaction Groups */
+        .transaction-group {
+            margin-bottom: 24px;
+        }
+
+        .transaction-date {
+            font-size: 13px;
+            color: var(--gray-primary);
+            margin-bottom: 12px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .transaction-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: var(--gradient-card);
+            border: 1px solid var(--white-5);
+            border-radius: 14px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .transaction-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: transparent;
+            transition: all 0.3s ease;
+        }
+
+        .transaction-item:hover {
+            transform: translateX(4px);
+            background: var(--white-10);
+            border-color: var(--white-15);
+        }
+
+        .transaction-item:hover::before {
+            background: var(--accent-blue);
+        }
+
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 20px;
+        }
+
+        .transaction-icon.food { background: linear-gradient(135deg, #FF9F0A, #FF8C00); }
+        .transaction-icon.transport { background: linear-gradient(135deg, #007AFF, #0051D5); }
+        .transaction-icon.shopping { background: linear-gradient(135deg, #AF52DE, #8E52DE); }
+        .transaction-icon.entertainment { background: linear-gradient(135deg, #FF453A, #DC3545); }
+        .transaction-icon.health { background: linear-gradient(135deg, #32D74B, #28A745); }
+        .transaction-icon.income { background: linear-gradient(135deg, #32D74B, #28A745); }
+
+        .transaction-details {
+            flex: 1;
+        }
+
+        .transaction-title {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .transaction-category {
+            font-size: 12px;
+            color: var(--gray-primary);
+        }
+
+        .transaction-amount {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .transaction-amount.expense {
+            color: white;
+        }
+
+        .transaction-amount.income {
+            color: var(--accent-green);
+        }
+
+        /* Budget Cards */
+        .budget-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 0 20px 20px;
+        }
+
+        .budget-card {
+            padding: 16px;
+            background: var(--gradient-card);
+            border: 1px solid var(--white-10);
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+        }
+
+        .budget-category {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .budget-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .budget-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .budget-progress {
+            margin-bottom: 8px;
+        }
+
+        .budget-bar {
+            height: 6px;
+            background: var(--white-10);
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .budget-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .budget-fill.safe {
+            background: linear-gradient(90deg, var(--accent-green), var(--accent-green));
+        }
+
+        .budget-fill.warning {
+            background: linear-gradient(90deg, var(--accent-orange), var(--accent-orange));
+        }
+
+        .budget-fill.danger {
+            background: linear-gradient(90deg, var(--accent-red), var(--accent-red));
+            animation: pulse-danger 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-danger {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .budget-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--gray-primary);
+            margin-top: 8px;
+        }
+
+        /* Goals Section */
+        .goals-container {
+            padding: 0 20px;
+        }
+
+        .goal-card {
+            padding: 20px;
+            background: var(--gradient-elevated);
+            border: 1px solid var(--white-10);
+            border-radius: 20px;
+            margin-bottom: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .goal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-purple) 0%, var(--accent-cyan) 100%);
+        }
+
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .goal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .goal-deadline {
+            font-size: 12px;
+            color: var(--gray-primary);
+            padding: 4px 8px;
+            background: var(--white-10);
+            border-radius: 8px;
+        }
+
+        .goal-progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .goal-current {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--accent-green);
+        }
+
+        .goal-target {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--gray-primary);
+        }
+
+        .goal-progress-bar {
+            height: 8px;
+            background: var(--white-10);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .goal-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan));
+            border-radius: 4px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .goal-milestones {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            display: flex;
+        }
+
+        .milestone {
+            position: absolute;
+            top: -2px;
+            width: 2px;
+            height: 12px;
+            background: var(--white-30);
+        }
+
+        .milestone.reached {
+            background: white;
+        }
+
+        /* Analytics Section */
+        .analytics-grid {
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .analytics-card {
+            padding: 16px;
+            background: var(--gradient-card);
+            border: 1px solid var(--white-10);
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+        }
+
+        .analytics-value {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .analytics-label {
+            font-size: 12px;
+            color: var(--gray-primary);
+        }
+
+        .analytics-trend {
+            display: inline-flex;
+            align-items: center;
+            font-size: 12px;
+            margin-top: 8px;
+            padding: 2px 6px;
+            background: var(--white-5);
+            border-radius: 6px;
+        }
+
+        .analytics-trend.up {
+            color: var(--accent-green);
+        }
+
+        .analytics-trend.down {
+            color: var(--accent-red);
+        }
+
+        /* FAB */
+        .fab-container {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .fab-main {
+            width: 56px;
+            height: 56px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(0, 122, 255, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .fab-main:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 32px rgba(0, 122, 255, 0.6);
+        }
+
+        .fab-main.active {
+            transform: rotate(45deg);
+            background: linear-gradient(135deg, var(--accent-red), var(--accent-orange));
+        }
+
+        .fab-options {
+            position: absolute;
+            bottom: 70px;
+            right: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .fab-options.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .fab-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .fab-label {
+            padding: 8px 12px;
+            background: var(--black-card);
+            border: 1px solid var(--white-10);
+            border-radius: 12px;
+            font-size: 13px;
+            white-space: nowrap;
+            backdrop-filter: blur(20px);
+            opacity: 0;
+            transform: translateX(10px);
+            transition: all 0.3s ease;
+        }
+
+        .fab-options.active .fab-label {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .fab-option-button {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: scale(0.5);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .fab-options.active .fab-option-button {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .fab-options.active .fab-option:nth-child(1) .fab-option-button { transition-delay: 0.05s; }
+        .fab-options.active .fab-option:nth-child(2) .fab-option-button { transition-delay: 0.1s; }
+        .fab-options.active .fab-option:nth-child(3) .fab-option-button { transition-delay: 0.15s; }
+        .fab-options.active .fab-option:nth-child(4) .fab-option-button { transition-delay: 0.2s; }
+
+        .fab-option-button.expense {
+            background: linear-gradient(135deg, var(--accent-red), var(--accent-orange));
+        }
+
+        .fab-option-button.income {
+            background: linear-gradient(135deg, var(--accent-green), #28A745);
+        }
+
+        .fab-option-button.transfer {
+            background: linear-gradient(135deg, var(--accent-blue), #0051D5);
+        }
+
+        .fab-option-button.debt {
+            background: linear-gradient(135deg, var(--accent-purple), #8E52DE);
+        }
+
+        /* Tab Bar */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(180deg, transparent 0%, var(--black-pure) 30%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--white-5);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 90;
+        }
+
+        .tab-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--gradient-card);
+            opacity: 0.5;
+            z-index: -1;
+        }
+
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 8px;
+            border-radius: 12px;
+        }
+
+        .tab-item.active {
+            transform: scale(1.1);
+        }
+
+        .tab-icon {
+            width: 24px;
+            height: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-item.active .tab-icon {
+            filter: drop-shadow(0 0 8px currentColor);
+        }
+
+        .tab-label {
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-item:not(.active) {
+            opacity: 0.5;
+        }
+
+        .tab-item.active {
+            color: var(--accent-blue);
+        }
+
+        /* Debts Section (Взаиморасчёты) */
+        .debt-summary {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 20px;
+        }
+
+        .debt-summary-card {
+            padding: 16px;
+            background: var(--gradient-card);
+            border: 1px solid var(--white-10);
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .debt-summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .debt-summary-card.positive::before {
+            background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan));
+        }
+
+        .debt-summary-card.negative::before {
+            background: linear-gradient(90deg, var(--accent-red), var(--accent-orange));
+        }
+
+        .debt-summary-label {
+            font-size: 12px;
+            color: var(--gray-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .debt-summary-amount {
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -1px;
+            margin-bottom: 4px;
+        }
+
+        .debt-summary-card.positive .debt-summary-amount {
+            color: var(--accent-green);
+        }
+
+        .debt-summary-card.negative .debt-summary-amount {
+            color: var(--accent-orange);
+        }
+
+        .debt-summary-people {
+            font-size: 13px;
+            color: var(--gray-primary);
+        }
+
+        /* Debt Balance Indicator */
+        .debt-balance-indicator {
+            margin: 0 20px 20px;
+            padding: 16px;
+            background: var(--gradient-elevated);
+            border: 1px solid var(--white-10);
+            border-radius: 16px;
+        }
+
+        .debt-balance-bar {
+            height: 8px;
+            background: var(--white-10);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .debt-balance-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-red) 0%, transparent 50%, var(--accent-green) 100%);
+            border-radius: 4px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .debt-balance-center {
+            position: absolute;
+            left: 50%;
+            top: -2px;
+            width: 2px;
+            height: 12px;
+            background: var(--white-30);
+            transform: translateX(-50%);
+        }
+
+        .debt-balance-text {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .debt-balance-value {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .debt-balance-value.positive {
+            color: var(--accent-green);
+        }
+
+        .debt-balance-value.negative {
+            color: var(--accent-red);
+        }
+
+        /* Debts Section */
+        .debts-section {
+            padding: 0 20px;
+        }
+
+        .debt-group {
+            margin-bottom: 24px;
+        }
+
+        .debt-group-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--gray-primary);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+
+        /* Debt Card */
+        .debt-card {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: var(--gradient-card);
+            border: 1px solid var(--white-10);
+            border-radius: 16px;
+            margin-bottom: 12px;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .debt-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: transparent;
+            transition: all 0.3s ease;
+        }
+
+        .debt-card:hover {
+            transform: translateX(4px);
+            background: var(--white-10);
+            border-color: var(--white-15);
+        }
+
+        .debt-card:hover::before {
+            background: var(--accent-blue);
+        }
+
+        .debt-person {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .debt-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .debt-person-info {
+            flex: 1;
+        }
+
+        .debt-person-name {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .debt-person-reason {
+            font-size: 12px;
+            color: var(--gray-primary);
+        }
+
+        .debt-amount-section {
+            text-align: right;
+            margin-right: 12px;
+        }
+
+        .debt-amount {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            margin-bottom: 2px;
+        }
+
+        .debt-amount.positive {
+            color: var(--accent-green);
+        }
+
+        .debt-amount.negative {
+            color: var(--accent-orange);
+        }
+
+        .debt-date {
+            font-size: 11px;
+            color: var(--gray-primary);
+        }
+
+        /* Debt Actions */
+        .debt-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .debt-action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid var(--white-10);
+            background: var(--white-5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--gray-primary);
+        }
+
+        .debt-action-btn:hover {
+            transform: scale(1.1);
+            background: var(--white-10);
+            border-color: var(--white-20);
+        }
+
+        .debt-action-btn.remind:hover {
+            color: var(--accent-orange);
+            background: rgba(255, 159, 10, 0.2);
+            border-color: var(--accent-orange);
+        }
+
+        .debt-action-btn.settle:hover {
+            color: var(--accent-green);
+            background: rgba(50, 215, 75, 0.2);
+            border-color: var(--accent-green);
+        }
+
+        .debt-action-btn.pay:hover {
+            color: var(--accent-blue);
+            background: rgba(0, 122, 255, 0.2);
+            border-color: var(--accent-blue);
+        }
+
+        /* Debt Statistics */
+        .debt-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px;
+        }
+
+        .debt-stat-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: var(--gradient-elevated);
+            border: 1px solid var(--white-10);
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+        }
+
+        .debt-stat-icon {
+            font-size: 24px;
+        }
+
+        .debt-stat-info {
+            flex: 1;
+        }
+
+        .debt-stat-value {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .debt-stat-label {
+            font-size: 11px;
+            color: var(--gray-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        .content-area::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .content-area::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .content-area::-webkit-scrollbar-thumb {
+            background: var(--gray-tertiary);
+            border-radius: 2px;
+        }
+
+        .content-area::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-secondary);
+        }
+
+        /* Animations */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .transaction-item {
+            animation: slideInUp 0.3s ease backwards;
+        }
+
+        .transaction-item:nth-child(1) { animation-delay: 0.05s; }
+        .transaction-item:nth-child(2) { animation-delay: 0.1s; }
+        .transaction-item:nth-child(3) { animation-delay: 0.15s; }
+
+        /* Premium Badge */
+        .premium-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 8px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-left: 8px;
+        }
+
+        /* Quick filters */
+        .quick-filters {
+            display: flex;
+            gap: 8px;
+            padding: 0 20px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .quick-filters::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-chip {
+            padding: 6px 12px;
+            background: var(--white-5);
+            border: 1px solid var(--white-10);
+            border-radius: 20px;
+            font-size: 13px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .filter-chip.active {
+            background: var(--gradient-button);
+            border-color: var(--white-20);
+        }
+
+        .filter-chip:hover:not(.active) {
+            background: var(--white-10);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="header-title">Финансы</h1>
+            <p class="header-subtitle">Полный контроль расходов</p>
+        </div>
+
+        <!-- Balance Card -->
+        <div class="balance-card">
+            <div class="balance-header">
+                <span class="balance-label">ОБЩИЙ БАЛАНС</span>
+                <span class="balance-change positive">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                        <path d="M6 2L10 6H7V10H5V6H2L6 2Z"/>
+                    </svg>
+                    12.3%
+                </span>
+            </div>
+            <div class="balance-amount">₽ 142,580</div>
+            <div class="sparkline-container">
+                <svg width="100%" height="60" viewBox="0 0 350 60">
+                    <defs>
+                        <linearGradient id="sparkGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#32D74B;stop-opacity:0.3" />
+                            <stop offset="100%" style="stop-color:#32D74B;stop-opacity:0" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M 0,40 L 30,35 L 60,38 L 90,32 L 120,28 L 150,30 L 180,25 L 210,20 L 240,22 L 270,18 L 300,15 L 330,10 L 350,12 L 350,60 L 0,60 Z" fill="url(#sparkGradient)"/>
+                    <path d="M 0,40 L 30,35 L 60,38 L 90,32 L 120,28 L 150,30 L 180,25 L 210,20 L 240,22 L 270,18 L 300,15 L 330,10 L 350,12" stroke="#32D74B" stroke-width="2" fill="none"/>
+                    <circle cx="350" cy="12" r="3" fill="#32D74B"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <button class="tab-button active" onclick="switchTab('transactions')">Транзакции</button>
+            <button class="tab-button" onclick="switchTab('budgets')">Бюджеты</button>
+            <button class="tab-button" onclick="switchTab('goals')">Цели</button>
+            <button class="tab-button" onclick="switchTab('debts')">Взаиморасчёты</button>
+            <button class="tab-button" onclick="switchTab('analytics')">Аналитика</button>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <!-- Transactions Tab -->
+            <div id="transactions-tab" class="tab-content">
+                <!-- Monthly Chart -->
+                <div class="monthly-chart">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Расходы августа</h3>
+                        <span class="chart-period">1-31 августа</span>
+                    </div>
+                    <div class="chart-bars">
+                        <div class="chart-bar low" style="height: 30%"></div>
+                        <div class="chart-bar low" style="height: 45%"></div>
+                        <div class="chart-bar medium" style="height: 65%"></div>
+                        <div class="chart-bar low" style="height: 35%"></div>
+                        <div class="chart-bar medium" style="height: 70%"></div>
+                        <div class="chart-bar high" style="height: 85%"></div>
+                        <div class="chart-bar medium" style="height: 60%"></div>
+                        <div class="chart-bar low" style="height: 40%"></div>
+                        <div class="chart-bar low" style="height: 50%"></div>
+                        <div class="chart-bar medium" style="height: 75%"></div>
+                        <div class="chart-bar low" style="height: 45%"></div>
+                        <div class="chart-bar medium" style="height: 65%"></div>
+                        <div class="chart-bar high" style="height: 90%"></div>
+                        <div class="chart-bar medium" style="height: 70%"></div>
+                        <div class="chart-bar low" style="height: 35%"></div>
+                        <div class="chart-bar low" style="height: 40%"></div>
+                        <div class="chart-bar medium" style="height: 60%"></div>
+                        <div class="chart-bar low" style="height: 45%"></div>
+                        <div class="chart-bar medium" style="height: 55%"></div>
+                        <div class="chart-bar low" style="height: 30%"></div>
+                        <div class="chart-bar low" style="height: 35%"></div>
+                        <div class="chart-bar medium" style="height: 65%"></div>
+                        <div class="chart-bar high" style="height: 80%"></div>
+                        <div class="chart-bar medium" style="height: 70%"></div>
+                        <div class="chart-bar today medium" style="height: 60%"></div>
+                        <div class="chart-bar future" style="height: 55%"></div>
+                        <div class="chart-bar future" style="height: 50%"></div>
+                        <div class="chart-bar future" style="height: 45%"></div>
+                        <div class="chart-bar future" style="height: 40%"></div>
+                        <div class="chart-bar future" style="height: 35%"></div>
+                        <div class="chart-bar future" style="height: 30%"></div>
+                    </div>
+                </div>
+
+                <!-- Quick Filters -->
+                <div class="quick-filters">
+                    <div class="filter-chip active">Все</div>
+                    <div class="filter-chip">Расходы</div>
+                    <div class="filter-chip">Доходы</div>
+                    <div class="filter-chip">Переводы</div>
+                    <div class="filter-chip">Взаиморасчёты</div>
+                </div>
+
+                <!-- Transactions List -->
+                <div class="transactions-section">
+                    <div class="section-header">
+                        <h3 class="section-title">Последние операции</h3>
+                        <span class="section-action">Все →</span>
+                    </div>
+
+                    <div class="transaction-group">
+                        <div class="transaction-date">СЕГОДНЯ</div>
+                        <div class="transaction-item">
+                            <div class="transaction-icon food">🍕</div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">Додо Пицца</div>
+                                <div class="transaction-category">Еда и рестораны</div>
+                            </div>
+                            <div class="transaction-amount expense">-₽ 1,250</div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="transaction-icon transport">🚇</div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">Метро Москвы</div>
+                                <div class="transaction-category">Транспорт</div>
+                            </div>
+                            <div class="transaction-amount expense">-₽ 65</div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="transaction-icon shopping">🛍️</div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">Wildberries</div>
+                                <div class="transaction-category">Покупки</div>
+                            </div>
+                            <div class="transaction-amount expense">-₽ 3,420</div>
+                        </div>
+                    </div>
+
+                    <div class="transaction-group">
+                        <div class="transaction-date">ВЧЕРА</div>
+                        <div class="transaction-item">
+                            <div class="transaction-icon income">💰</div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">Зарплата</div>
+                                <div class="transaction-category">Доход</div>
+                            </div>
+                            <div class="transaction-amount income">+₽ 85,000</div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="transaction-icon entertainment">🎬</div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">Кинопоиск HD</div>
+                                <div class="transaction-category">Развлечения</div>
+                            </div>
+                            <div class="transaction-amount expense">-₽ 299</div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="transaction-icon health">💊</div>
+                            <div class="transaction-details">
+                                <div class="transaction-title">Аптека 36.6</div>
+                                <div class="transaction-category">Здоровье</div>
+                            </div>
+                            <div class="transaction-amount expense">-₽ 1,850</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Budgets Tab -->
+            <div id="budgets-tab" class="tab-content" style="display: none;">
+                <div class="budget-grid">
+                    <div class="budget-card">
+                        <div class="budget-category">
+                            <div class="budget-icon" style="background: linear-gradient(135deg, #FF9F0A, #FF8C00);">🍔</div>
+                            <span class="budget-name">Еда</span>
+                        </div>
+                        <div class="budget-progress">
+                            <div class="budget-bar">
+                                <div class="budget-fill warning" style="width: 75%;"></div>
+                            </div>
+                        </div>
+                        <div class="budget-stats">
+                            <span>₽15,000 / ₽20,000</span>
+                            <span>6 дней</span>
+                        </div>
+                    </div>
+
+                    <div class="budget-card">
+                        <div class="budget-category">
+                            <div class="budget-icon" style="background: linear-gradient(135deg, #007AFF, #0051D5);">🚗</div>
+                            <span class="budget-name">Транспорт</span>
+                        </div>
+                        <div class="budget-progress">
+                            <div class="budget-bar">
+                                <div class="budget-fill safe" style="width: 45%;"></div>
+                            </div>
+                        </div>
+                        <div class="budget-stats">
+                            <span>₽4,500 / ₽10,000</span>
+                            <span>6 дней</span>
+                        </div>
+                    </div>
+
+                    <div class="budget-card">
+                        <div class="budget-category">
+                            <div class="budget-icon" style="background: linear-gradient(135deg, #AF52DE, #8E52DE);">🛍️</div>
+                            <span class="budget-name">Покупки</span>
+                        </div>
+                        <div class="budget-progress">
+                            <div class="budget-bar">
+                                <div class="budget-fill danger" style="width: 95%;"></div>
+                            </div>
+                        </div>
+                        <div class="budget-stats">
+                            <span>₽28,500 / ₽30,000</span>
+                            <span>6 дней</span>
+                        </div>
+                    </div>
+
+                    <div class="budget-card">
+                        <div class="budget-category">
+                            <div class="budget-icon" style="background: linear-gradient(135deg, #FF453A, #DC3545);">🎮</div>
+                            <span class="budget-name">Развлечения</span>
+                            <span class="premium-badge">AI</span>
+                        </div>
+                        <div class="budget-progress">
+                            <div class="budget-bar">
+                                <div class="budget-fill safe" style="width: 30%;"></div>
+                            </div>
+                        </div>
+                        <div class="budget-stats">
+                            <span>₽3,000 / ₽10,000</span>
+                            <span>6 дней</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goals Tab -->
+            <div id="goals-tab" class="tab-content" style="display: none;">
+                <div class="goals-container">
+                    <div class="goal-card">
+                        <div class="goal-header">
+                            <h3 class="goal-title">Отпуск в Италии</h3>
+                            <span class="goal-deadline">Май 2026</span>
+                        </div>
+                        <div class="goal-progress-info">
+                            <span class="goal-current">₽125,000</span>
+                            <span class="goal-target">₽300,000</span>
+                        </div>
+                        <div class="goal-progress-bar">
+                            <div class="goal-progress-fill" style="width: 42%;"></div>
+                            <div class="goal-milestones">
+                                <div class="milestone reached" style="left: 25%;"></div>
+                                <div class="milestone" style="left: 50%;"></div>
+                                <div class="milestone" style="left: 75%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="goal-card">
+                        <div class="goal-header">
+                            <h3 class="goal-title">MacBook Pro</h3>
+                            <span class="goal-deadline">Декабрь 2025</span>
+                        </div>
+                        <div class="goal-progress-info">
+                            <span class="goal-current">₽145,000</span>
+                            <span class="goal-target">₽250,000</span>
+                        </div>
+                        <div class="goal-progress-bar">
+                            <div class="goal-progress-fill" style="width: 58%;"></div>
+                            <div class="goal-milestones">
+                                <div class="milestone reached" style="left: 25%;"></div>
+                                <div class="milestone reached" style="left: 50%;"></div>
+                                <div class="milestone" style="left: 75%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Debts Tab (Взаиморасчёты) -->
+            <div id="debts-tab" class="tab-content" style="display: none;">
+                <!-- Summary Cards -->
+                <div class="debt-summary">
+                    <div class="debt-summary-card positive">
+                        <div class="debt-summary-label">Мне должны</div>
+                        <div class="debt-summary-amount">₽ 12,500</div>
+                        <div class="debt-summary-people">3 человека</div>
+                    </div>
+                    <div class="debt-summary-card negative">
+                        <div class="debt-summary-label">Я должен</div>
+                        <div class="debt-summary-amount">₽ 8,200</div>
+                        <div class="debt-summary-people">2 человека</div>
+                    </div>
+                </div>
+
+                <!-- Balance Indicator -->
+                <div class="debt-balance-indicator">
+                    <div class="debt-balance-bar">
+                        <div class="debt-balance-fill" style="width: 60%;"></div>
+                        <div class="debt-balance-center"></div>
+                    </div>
+                    <div class="debt-balance-text">
+                        <span>Общий баланс:</span>
+                        <span class="debt-balance-value positive">+₽ 4,300</span>
+                    </div>
+                </div>
+
+                <!-- Active Debts -->
+                <div class="debts-section">
+                    <div class="section-header">
+                        <h3 class="section-title">Активные взаиморасчёты</h3>
+                        <span class="section-action">История →</span>
+                    </div>
+
+                    <!-- People who owe me -->
+                    <div class="debt-group">
+                        <div class="debt-group-title">МНЕ ДОЛЖНЫ</div>
+                        
+                        <div class="debt-card">
+                            <div class="debt-person">
+                                <div class="debt-avatar" style="background: linear-gradient(135deg, #FF9F0A, #FF8C00);">АК</div>
+                                <div class="debt-person-info">
+                                    <div class="debt-person-name">Александр Козлов</div>
+                                    <div class="debt-person-reason">Ужин в ресторане</div>
+                                </div>
+                            </div>
+                            <div class="debt-amount-section">
+                                <div class="debt-amount positive">+₽ 3,500</div>
+                                <div class="debt-date">3 дня назад</div>
+                            </div>
+                            <div class="debt-actions">
+                                <button class="debt-action-btn remind">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <path d="M8 1.5A3.5 3.5 0 014.5 5v2.947c0 .346-.102.683-.294.97l-1.703 2.556a.018.018 0 00-.003.01l.001.006c0 .002.002.004.004.006a.017.017 0 00.006.004l.007.001h10.964l.007-.001a.016.016 0 00.006-.004.016.016 0 00.004-.006l.001-.007a.017.017 0 00-.003-.01l-1.703-2.554a1.75 1.75 0 01-.294-.97V5A3.5 3.5 0 018 1.5zM3 5a5 5 0 0110 0v2.947c0 .05.015.098.042.139l1.703 2.555A1.518 1.518 0 0113.482 13H2.518a1.518 1.518 0 01-1.263-2.36l1.703-2.554A.25.25 0 003 7.947V5z"/>
+                                        <path d="M8 15.5a2 2 0 001.414-.586A2 2 0 0010 13.5h-4c0 .563.219 1.094.586 1.461A2 2 0 008 15.5z"/>
+                                    </svg>
+                                </button>
+                                <button class="debt-action-btn settle">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <path d="M13.354 3.354a.5.5 0 00-.708-.708L7 8.293 4.354 5.646a.5.5 0 10-.708.708l3 3a.5.5 0 00.708 0l6-6z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="debt-card">
+                            <div class="debt-person">
+                                <div class="debt-avatar" style="background: linear-gradient(135deg, #007AFF, #0051D5);">МП</div>
+                                <div class="debt-person-info">
+                                    <div class="debt-person-name">Мария Петрова</div>
+                                    <div class="debt-person-reason">Билеты в кино</div>
+                                </div>
+                            </div>
+                            <div class="debt-amount-section">
+                                <div class="debt-amount positive">+₽ 1,200</div>
+                                <div class="debt-date">Неделю назад</div>
+                            </div>
+                            <div class="debt-actions">
+                                <button class="debt-action-btn remind">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <path d="M8 1.5A3.5 3.5 0 014.5 5v2.947c0 .346-.102.683-.294.97l-1.703 2.556a.018.018 0 00-.003.01l.001.006c0 .002.002.004.004.006a.017.017 0 00.006.004l.007.001h10.964l.007-.001a.016.016 0 00.006-.004.016.016 0 00.004-.006l.001-.007a.017.017 0 00-.003-.01l-1.703-2.554a1.75 1.75 0 01-.294-.97V5A3.5 3.5 0 018 1.5zM3 5a5 5 0 0110 0v2.947c0 .05.015.098.042.139l1.703 2.555A1.518 1.518 0 0113.482 13H2.518a1.518 1.518 0 01-1.263-2.36l1.703-2.554A.25.25 0 003 7.947V5z"/>
+                                        <path d="M8 15.5a2 2 0 001.414-.586A2 2 0 0010 13.5h-4c0 .563.219 1.094.586 1.461A2 2 0 008 15.5z"/>
+                                    </svg>
+                                </button>
+                                <button class="debt-action-btn settle">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <path d="M13.354 3.354a.5.5 0 00-.708-.708L7 8.293 4.354 5.646a.5.5 0 10-.708.708l3 3a.5.5 0 00.708 0l6-6z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="debt-card">
+                            <div class="debt-person">
+                                <div class="debt-avatar" style="background: linear-gradient(135deg, #32D74B, #28A745);">ИС</div>
+                                <div class="debt-person-info">
+                                    <div class="debt-person-name">Иван Смирнов</div>
+                                    <div class="debt-person-reason">Такси после вечеринки</div>
+                                </div>
+                            </div>
+                            <div class="debt-amount-section">
+                                <div class="debt-amount positive">+₽ 7,800</div>
+                                <div class="debt-date">2 недели назад</div>
+                            </div>
+                            <div class="debt-actions">
+                                <button class="debt-action-btn remind">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <path d="M8 1.5A3.5 3.5 0 014.5 5v2.947c0 .346-.102.683-.294.97l-1.703 2.556a.018.018 0 00-.003.01l.001.006c0 .002.002.004.004.006a.017.017 0 00.006.004l.007.001h10.964l.007-.001a.016.016 0 00.006-.004.016.016 0 00.004-.006l.001-.007a.017.017 0 00-.003-.01l-1.703-2.554a1.75 1.75 0 01-.294-.97V5A3.5 3.5 0 018 1.5zM3 5a5 5 0 0110 0v2.947c0 .05.015.098.042.139l1.703 2.555A1.518 1.518 0 0113.482 13H2.518a1.518 1.518 0 01-1.263-2.36l1.703-2.554A.25.25 0 003 7.947V5z"/>
+                                        <path d="M8 15.5a2 2 0 001.414-.586A2 2 0 0010 13.5h-4c0 .563.219 1.094.586 1.461A2 2 0 008 15.5z"/>
+                                    </svg>
+                                </button>
+                                <button class="debt-action-btn settle">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <path d="M13.354 3.354a.5.5 0 00-.708-.708L7 8.293 4.354 5.646a.5.5 0 10-.708.708l3 3a.5.5 0 00.708 0l6-6z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- People I owe -->
+                    <div class="debt-group">
+                        <div class="debt-group-title">Я ДОЛЖЕН</div>
+                        
+                        <div class="debt-card">
+                            <div class="debt-person">
+                                <div class="debt-avatar" style="background: linear-gradient(135deg, #AF52DE, #8E52DE);">ЕК</div>
+                                <div class="debt-person-info">
+                                    <div class="debt-person-name">Елена Кузнецова</div>
+                                    <div class="debt-person-reason">Продукты для вечеринки</div>
+                                </div>
+                            </div>
+                            <div class="debt-amount-section">
+                                <div class="debt-amount negative">-₽ 5,200</div>
+                                <div class="debt-date">5 дней назад</div>
+                            </div>
+                            <div class="debt-actions">
+                                <button class="debt-action-btn pay">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <path d="M8 15A7 7 0 118 1a7 7 0 010 14zm0 1A8 8 0 108 0a8 8 0 000 16z"/>
+                                        <path d="M8.93 6.588l-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 11-2 0 1 1 0 012 0z"/>
+                                    </svg>
+                                </button>
+                                <button class="debt-action-btn settle">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <path d="M13.354 3.354a.5.5 0 00-.708-.708L7 8.293 4.354 5.646a.5.5 0 10-.708.708l3 3a.5.5 0 00.708 0l6-6z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="debt-card">
+                            <div class="debt-person">
+                                <div class="debt-avatar" style="background: linear-gradient(135deg, #FF453A, #DC3545);">ДН</div>
+                                <div class="debt-person-info">
+                                    <div class="debt-person-name">Дмитрий Новиков</div>
+                                    <div class="debt-person-reason">Бензин для поездки</div>
+                                </div>
+                            </div>
+                            <div class="debt-amount-section">
+                                <div class="debt-amount negative">-₽ 3,000</div>
+                                <div class="debt-date">Вчера</div>
+                            </div>
+                            <div class="debt-actions">
+                                <button class="debt-action-btn pay">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <path d="M8 15A7 7 0 118 1a7 7 0 010 14zm0 1A8 8 0 108 0a8 8 0 000 16z"/>
+                                        <path d="M8.93 6.588l-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 11-2 0 1 1 0 012 0z"/>
+                                    </svg>
+                                </button>
+                                <button class="debt-action-btn settle">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <path d="M13.354 3.354a.5.5 0 00-.708-.708L7 8.293 4.354 5.646a.5.5 0 10-.708.708l3 3a.5.5 0 00.708 0l6-6z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Statistics -->
+                    <div class="debt-stats">
+                        <div class="debt-stat-card">
+                            <div class="debt-stat-icon">📅</div>
+                            <div class="debt-stat-info">
+                                <div class="debt-stat-value">14 дней</div>
+                                <div class="debt-stat-label">Средний срок возврата</div>
+                            </div>
+                        </div>
+                        <div class="debt-stat-card">
+                            <div class="debt-stat-icon">✅</div>
+                            <div class="debt-stat-info">
+                                <div class="debt-stat-value">87%</div>
+                                <div class="debt-stat-label">Закрыто вовремя</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analytics-tab" class="tab-content" style="display: none;">
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <div class="analytics-value">₽4,735</div>
+                        <div class="analytics-label">Средний расход/день</div>
+                        <span class="analytics-trend down">↓ 12% vs июль</span>
+                    </div>
+                    <div class="analytics-card">
+                        <div class="analytics-value">23</div>
+                        <div class="analytics-label">Транзакций</div>
+                        <span class="analytics-trend up">↑ 8% vs июль</span>
+                    </div>
+                    <div class="analytics-card">
+                        <div class="analytics-value">₽28,500</div>
+                        <div class="analytics-label">Топ категория</div>
+                        <span class="analytics-trend">Покупки</span>
+                    </div>
+                    <div class="analytics-card">
+                        <div class="analytics-value">5</div>
+                        <div class="analytics-label">Дней до зарплаты</div>
+                        <span class="analytics-trend">₽12,000 остаток</span>
+                    </div>
+                </div>
+
+                <div class="monthly-chart">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Структура расходов</h3>
+                        <span class="premium-badge">PREMIUM AI</span>
+                    </div>
+                    <svg width="100%" height="200" viewBox="0 0 350 200">
+                        <defs>
+                            <linearGradient id="pieGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#FF9F0A;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#FF8C00;stop-opacity:1" />
+                            </linearGradient>
+                            <linearGradient id="pieGradient2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#AF52DE;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#8E52DE;stop-opacity:1" />
+                            </linearGradient>
+                            <linearGradient id="pieGradient3" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#007AFF;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#0051D5;stop-opacity:1" />
+                            </linearGradient>
+                            <linearGradient id="pieGradient4" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#FF453A;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#DC3545;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        
+                        <!-- Pie Chart -->
+                        <g transform="translate(100, 100)">
+                            <path d="M 0 0 L 0 -70 A 70 70 0 0 1 49.5 -49.5 Z" fill="url(#pieGradient1)" opacity="0.9"/>
+                            <path d="M 0 0 L 49.5 -49.5 A 70 70 0 0 1 70 0 Z" fill="url(#pieGradient2)" opacity="0.9"/>
+                            <path d="M 0 0 L 70 0 A 70 70 0 0 1 0 70 Z" fill="url(#pieGradient3)" opacity="0.9"/>
+                            <path d="M 0 0 L 0 70 A 70 70 0 1 1 0 -70 Z" fill="url(#pieGradient4)" opacity="0.9"/>
+                        </g>
+                        
+                        <!-- Legend -->
+                        <g transform="translate(200, 40)">
+                            <rect x="0" y="0" width="12" height="12" rx="3" fill="url(#pieGradient1)"/>
+                            <text x="20" y="10" fill="white" font-size="12">Еда - 35%</text>
+                            
+                            <rect x="0" y="30" width="12" height="12" rx="3" fill="url(#pieGradient2)"/>
+                            <text x="20" y="40" fill="white" font-size="12">Покупки - 25%</text>
+                            
+                            <rect x="0" y="60" width="12" height="12" rx="3" fill="url(#pieGradient3)"/>
+                            <text x="20" y="70" fill="white" font-size="12">Транспорт - 20%</text>
+                            
+                            <rect x="0" y="90" width="12" height="12" rx="3" fill="url(#pieGradient4)"/>
+                            <text x="20" y="100" fill="white" font-size="12">Другое - 20%</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAB -->
+        <div class="fab-container">
+            <div class="fab-options" id="fabOptions">
+                <div class="fab-option">
+                    <span class="fab-label">Расход</span>
+                    <div class="fab-option-button expense">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="white">
+                            <path d="M10 5V15M5 10H15" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="fab-option">
+                    <span class="fab-label">Доход</span>
+                    <div class="fab-option-button income">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="white">
+                            <path d="M10 5V15M5 10H15" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="fab-option">
+                    <span class="fab-label">Перевод</span>
+                    <div class="fab-option-button transfer">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="white">
+                            <path d="M14 8L18 4M18 4L14 0M18 4H4M6 12L2 16M2 16L6 20M2 16H16" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="fab-option">
+                    <span class="fab-label">Взаиморасчёт</span>
+                    <div class="fab-option-button debt">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="white">
+                            <circle cx="7" cy="7" r="3" stroke="white" stroke-width="2" fill="none"/>
+                            <circle cx="13" cy="13" r="3" stroke="white" stroke-width="2" fill="none"/>
+                            <path d="M10 10L7 13M13 7L10 10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="fab-main" id="fabMain" onclick="toggleFab()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                    <path d="M12 5V19M5 12H19" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Tab Bar -->
+        <div class="tab-bar">
+            <div class="tab-item" onclick="navigateTab('home')">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 12L5 10M5 10L12 3L19 10M5 10V20C5 20.5523 5.44772 21 6 21H9V16C9 15.4477 9.44772 15 10 15H14C14.5523 15 15 15.4477 15 16V21H18C18.5523 21 19 20.5523 19 20V10M19 10L21 12"/>
+                </svg>
+                <span class="tab-label">Главная</span>
+            </div>
+            <div class="tab-item active" onclick="navigateTab('finance')">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <rect x="3" y="6" width="18" height="12" rx="2"/>
+                    <path d="M3 10H21M7 15H7.01M11 15H13"/>
+                </svg>
+                <span class="tab-label">Финансы</span>
+            </div>
+            <div class="tab-item" onclick="navigateTab('planner')">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                    <path d="M16 2V6M8 2V6M3 10H21M8 14H8.01M12 14H12.01M16 14H16.01M8 18H8.01M12 18H12.01M16 18H16.01"/>
+                </svg>
+                <span class="tab-label">Планер</span>
+            </div>
+            <div class="tab-item" onclick="navigateTab('insights')">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                </svg>
+                <span class="tab-label">Инсайты</span>
+            </div>
+            <div class="tab-item" onclick="navigateTab('more')">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="1"/>
+                    <circle cx="12" cy="5" r="1"/>
+                    <circle cx="12" cy="19" r="1"/>
+                </svg>
+                <span class="tab-label">Ещё</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toggle FAB
+        function toggleFab() {
+            const fabMain = document.getElementById('fabMain');
+            const fabOptions = document.getElementById('fabOptions');
+            
+            fabMain.classList.toggle('active');
+            fabOptions.classList.toggle('active');
+        }
+
+        // Switch tabs
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.style.display = 'none';
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName + '-tab').style.display = 'block';
+            
+            // Update active tab button
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Navigate tabs (bottom navigation)
+        function navigateTab(tabName) {
+            console.log('Navigate to:', tabName);
+            // В реальном приложении здесь будет навигация между экранами
+        }
+
+        // Close FAB when clicking outside
+        document.addEventListener('click', function(event) {
+            const fabContainer = document.querySelector('.fab-container');
+            if (!fabContainer.contains(event.target)) {
+                document.getElementById('fabMain').classList.remove('active');
+                document.getElementById('fabOptions').classList.remove('active');
+            }
+        });
+
+        // Simulate real-time balance update
+        setInterval(() => {
+            const balanceElement = document.querySelector('.balance-amount');
+            const currentBalance = parseInt(balanceElement.textContent.replace(/[^\d]/g, ''));
+            const change = Math.floor(Math.random() * 100) - 50;
+            const newBalance = currentBalance + change;
+            balanceElement.textContent = '₽ ' + newBalance.toLocaleString('ru-RU');
+        }, 10000);
+
+        // Add touch interactions for mobile feel
+        document.querySelectorAll('.transaction-item').forEach(item => {
+            let startX = 0;
+            let currentX = 0;
+            let isDragging = false;
+
+            item.addEventListener('touchstart', (e) => {
+                startX = e.touches[0].clientX;
+                isDragging = true;
+            });
+
+            item.addEventListener('touchmove', (e) => {
+                if (!isDragging) return;
+                currentX = e.touches[0].clientX;
+                const diffX = currentX - startX;
+                
+                if (Math.abs(diffX) > 10) {
+                    item.style.transform = `translateX(${diffX}px)`;
+                }
+            });
+
+            item.addEventListener('touchend', () => {
+                isDragging = false;
+                item.style.transform = '';
+            });
+        });
+
+        // Animate chart bars on load
+        window.addEventListener('load', () => {
+            const bars = document.querySelectorAll('.chart-bar');
+            bars.forEach((bar, index) => {
+                setTimeout(() => {
+                    bar.style.animation = 'slideInUp 0.5s ease forwards';
+                }, index * 30);
+            });
+        });
+    </script>
+</body>
+</html>
